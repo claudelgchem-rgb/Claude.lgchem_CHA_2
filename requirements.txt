@@ -1,0 +1,4 @@
+anthropic>=0.79
+pydantic>=2.0
+pandas>=2.0
+streamlit>=1.37
