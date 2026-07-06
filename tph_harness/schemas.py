@@ -111,14 +111,22 @@ class AxisJudgement(BaseModel):
     )
 
 
+class Claim(BaseModel):
+    """근거(reference)가 부착된 주장 — 병목/격차 등. 근거 없는 주장은 허용하지 않는다."""
+
+    내용: str
+    근거_fact_ids: List[str] = Field(description="이 주장을 뒷받침하는 fact_id 1개 이상 (필수)")
+
+
 class Assessment(BaseModel):
-    """ASSESS 산출물."""
+    """ASSESS 산출물. 모든 주장(병목·격차·종합진단)에 근거 fact_id를 부착한다."""
 
     축상태: List[AxisJudgement]
-    전략적_병목: List[str] = Field(description="다음 단계 진전을 막는 결정적 제약 1~3개")
-    치명적_격차: List[str] = Field(description="방치 시 사업이 무산되는 요소")
+    전략적_병목: List[Claim] = Field(description="다음 단계 진전을 막는 결정적 제약 1~3개 (각 근거 fact_id 필수)")
+    치명적_격차: List[Claim] = Field(description="방치 시 사업이 무산되는 요소 (각 근거 fact_id 필수)")
     리스크_판단: List[str] = Field(description="⚠️ 미검증 정보 의존 판단 목록")
     종합진단: str = Field(description="팀의 상업화 단계 한 줄 규정")
+    종합진단_근거_fact_ids: List[str] = Field(description="종합진단을 뒷받침하는 fact_id (필수)")
     자기점검: List[str]
 
 

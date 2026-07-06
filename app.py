@@ -88,13 +88,16 @@ def render_result(result):
     st.dataframe(adf, width="stretch", hide_index=True)
     col_a, col_b = st.columns(2)
     with col_a:
-        st.markdown("**전략적 병목**")
+        st.markdown("**전략적 병목** (근거 표기)")
         for b in result.assessment.전략적_병목:
-            st.markdown(f"- 🚧 {b}")
+            st.markdown(f"- 🚧 {b.내용}  `근거: {', '.join(b.근거_fact_ids)}`")
     with col_b:
-        st.markdown("**치명적 격차**")
+        st.markdown("**치명적 격차** (근거 표기)")
         for g in result.assessment.치명적_격차:
-            st.markdown(f"- 🛑 {g}")
+            st.markdown(f"- 🛑 {g.내용}  `근거: {', '.join(g.근거_fact_ids)}`")
+    st.caption(
+        "종합진단 근거: " + ", ".join(result.assessment.종합진단_근거_fact_ids)
+    )
     if result.assessment.리스크_판단:
         st.warning("\n\n".join(result.assessment.리스크_판단))
 

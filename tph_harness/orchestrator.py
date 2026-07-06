@@ -112,6 +112,20 @@ def gate_assess(assessment: Assessment, verify: VerifyResult) -> List[str]:
         issues.append("전략적 병목은 1~3개로 압축할 것")
     if not assessment.종합진단.strip():
         issues.append("종합진단(한 줄 규정) 누락")
+    # 근거 부착 원칙: 모든 주장(병목·격차·종합진단)에 fact_id 인용 필수
+    all_ids = {f.fact_id for f in verify.verified}
+    for i, c in enumerate(assessment.전략적_병목):
+        if not c.근거_fact_ids:
+            issues.append(f"전략적 병목 #{i + 1} '{c.내용[:20]}': 근거 fact_id 누락")
+        elif bad := [x for x in c.근거_fact_ids if x not in all_ids]:
+            issues.append(f"전략적 병목 #{i + 1}: 존재하지 않는 fact_id {bad}")
+    for i, c in enumerate(assessment.치명적_격차):
+        if not c.근거_fact_ids:
+            issues.append(f"치명적 격차 #{i + 1} '{c.내용[:20]}': 근거 fact_id 누락")
+        elif bad := [x for x in c.근거_fact_ids if x not in all_ids]:
+            issues.append(f"치명적 격차 #{i + 1}: 존재하지 않는 fact_id {bad}")
+    if not assessment.종합진단_근거_fact_ids:
+        issues.append("종합진단: 근거 fact_id 누락")
     return issues
 
 
